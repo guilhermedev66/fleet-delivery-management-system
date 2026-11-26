@@ -1,7 +1,19 @@
+import { PackageSearch } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../auth/authStore'
+import { formatDateTime } from '../../lib/intl'
 import type { ShipmentStatus } from '../../lib/api/shipments'
+import { Skeleton } from '../../components/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table'
 import { useShipments } from './hooks'
 import { ShipmentStatusBadge } from './StatusBadge'
 
@@ -21,23 +33,21 @@ const STATUS_OPTIONS: ShipmentStatus[] = [
 
 const PAGE_SIZE = 20
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString()
-}
-
 function SkeletonRows() {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: 5 }).map((_, index) => (
-        <div key={index} className="h-14 animate-pulse rounded-md bg-[var(--color-bg-subtle)]" />
+        <Skeleton key={index} className="h-14 w-full rounded-md" />
       ))}
     </div>
   )
 }
 
 export function ShipmentsListPage() {
+  const { t, i18n } = useTranslation()
   const [status, setStatus] = useState<ShipmentStatus | ''>('')
   const [page, setPage] = useState(1)
+  const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
   const canCreate = user?.role === 'Dispatcher' || user?.role === 'Admin'
 
@@ -57,31 +67,31 @@ export function ShipmentsListPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Shipments</h1>
+        <h1 className="text-xl font-medium">{t('shipments.title')}</h1>
         {canCreate && (
           <Link
             to="/shipments/new"
             className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-text)]"
           >
-            New Shipment
+            {t('shipments.newShipment')}
           </Link>
         )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="status-filter" className="text-sm font-medium">
-          Status
+          {t('common.status')}
         </label>
         <select
           id="status-filter"
           value={status}
           onChange={(event) => handleStatusChange(event.target.value)}
-          className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 text-sm"
+          className="h-8 rounded-lg border border-[var(--color-border)] bg-transparent px-2.5 text-sm outline-none focus-visible:border-[var(--color-text)] focus-visible:ring-3 focus-visible:ring-[var(--color-text)]/20"
         >
-          <option value="">All statuses</option>
+          <option value="">{t('common.allStatuses')}</option>
           {STATUS_OPTIONS.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {t(`shipmentStatus.${option}`)}
             </option>
           ))}
         </select>
@@ -91,13 +101,14 @@ export function ShipmentsListPage() {
 
       {isError && !isLoading && (
         <p role="alert" className="text-sm text-[var(--color-danger)]">
-          Couldn't load shipments. Please try again.
+          {t('shipments.couldntLoad')}
         </p>
       )}
 
       {!isLoading && !isError && data && data.items.length === 0 && (
-        <div className="rounded-lg border border-dashed border-[var(--color-border)] p-8 text-center">
-          <p className="text-sm text-[var(--color-text-muted)]">No shipments found.</p>
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-[var(--color-border)] p-10 text-center">
+          <PackageSearch aria-hidden className="size-8 text-[var(--color-text-muted)]" />
+          <p className="text-sm text-[var(--color-text-muted)]">{t('shipments.noShipmentsFound')}</p>
         </div>
       )}
 
@@ -105,40 +116,42 @@ export function ShipmentsListPage() {
         <>
           {/* Desktop table */}
           <div className="hidden overflow-x-auto rounded-lg border border-[var(--color-border)] md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Tracking #</th>
-                  <th className="px-4 py-2 font-medium">Recipient</th>
-                  <th className="px-4 py-2 font-medium">Status</th>
-                  <th className="px-4 py-2 font-medium">Created</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('shipments.trackingNumber')}</TableHead>
+                  <TableHead>{t('shipments.recipient')}</TableHead>
+                  <TableHead>{t('common.status')}</TableHead>
+                  <TableHead>{t('shipments.created')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.items.map((shipment) => (
-                  <tr
+                  <TableRow
                     key={shipment.id}
-                    className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-bg-subtle)]"
+                    className="cursor-pointer"
+                    onClick={() => navigate(`/shipments/${shipment.id}`)}
                   >
-                    <td className="px-4 py-3">
+                    <TableCell>
                       <Link
                         to={`/shipments/${shipment.id}`}
-                        className="font-medium text-[var(--color-accent)]"
+                        onClick={(event) => event.stopPropagation()}
+                        className="font-medium text-[var(--color-text)] underline"
                       >
                         {shipment.trackingNumber}
                       </Link>
-                    </td>
-                    <td className="px-4 py-3">{shipment.recipientName}</td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell>{shipment.recipientName}</TableCell>
+                    <TableCell>
                       <ShipmentStatusBadge status={shipment.status} />
-                    </td>
-                    <td className="px-4 py-3 text-[var(--color-text-muted)]">
-                      {formatDate(shipment.createdAt)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-[var(--color-text-muted)]">
+                      {formatDateTime(shipment.createdAt, i18n.language)}
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {/* Mobile cards */}
@@ -150,14 +163,14 @@ export function ShipmentsListPage() {
                 className="flex flex-col gap-2 rounded-lg border border-[var(--color-border)] p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-[var(--color-accent)]">
+                  <span className="font-medium text-[var(--color-text)]">
                     {shipment.trackingNumber}
                   </span>
                   <ShipmentStatusBadge status={shipment.status} />
                 </div>
                 <p className="text-sm">{shipment.recipientName}</p>
                 <p className="text-xs text-[var(--color-text-muted)]">
-                  {formatDate(shipment.createdAt)}
+                  {formatDateTime(shipment.createdAt, i18n.language)}
                 </p>
               </Link>
             ))}
@@ -165,7 +178,7 @@ export function ShipmentsListPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-[var(--color-text-muted)]">
-              Page {data.page} of {totalPages} · {data.totalCount} total
+              {t('shipments.pageInfo', { page: data.page, totalPages, total: data.totalCount })}
             </p>
             <div className="flex gap-2">
               <button
@@ -174,7 +187,7 @@ export function ShipmentsListPage() {
                 disabled={page <= 1}
                 className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm disabled:opacity-50"
               >
-                Previous
+                {t('common.previous')}
               </button>
               <button
                 type="button"
@@ -182,7 +195,7 @@ export function ShipmentsListPage() {
                 disabled={page >= totalPages}
                 className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm disabled:opacity-50"
               >
-                Next
+                {t('common.next')}
               </button>
             </div>
           </div>

@@ -1,7 +1,18 @@
+import { Truck } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '../auth/authStore'
 import type { VehicleStatus } from '../../lib/api/vehicles'
+import { Skeleton } from '../../components/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../../components/ui/table'
 import { useVehicles } from './hooks'
 import { VehicleStatusBadge } from './StatusBadge'
 
@@ -11,13 +22,14 @@ function SkeletonRows() {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: 5 }).map((_, index) => (
-        <div key={index} className="h-14 animate-pulse rounded-md bg-[var(--color-bg-subtle)]" />
+        <Skeleton key={index} className="h-14 w-full rounded-md" />
       ))}
     </div>
   )
 }
 
 export function VehiclesListPage() {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<VehicleStatus | ''>('')
   const user = useAuthStore((state) => state.user)
   const canRegister = user?.role === 'Dispatcher' || user?.role === 'Admin'
@@ -27,31 +39,31 @@ export function VehiclesListPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Vehicles</h1>
+        <h1 className="text-xl font-medium">{t('vehicles.title')}</h1>
         {canRegister && (
           <Link
             to="/vehicles/new"
             className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-[var(--color-accent-text)]"
           >
-            Register Vehicle
+            {t('vehicles.registerVehicle')}
           </Link>
         )}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor="vehicle-status-filter" className="text-sm font-medium">
-          Status
+          {t('common.status')}
         </label>
         <select
           id="vehicle-status-filter"
           value={status}
           onChange={(event) => setStatus(event.target.value as VehicleStatus | '')}
-          className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 text-sm"
+          className="h-8 rounded-lg border border-[var(--color-border)] bg-transparent px-2.5 text-sm outline-none focus-visible:border-[var(--color-text)] focus-visible:ring-3 focus-visible:ring-[var(--color-text)]/20"
         >
-          <option value="">All statuses</option>
+          <option value="">{t('common.allStatuses')}</option>
           {STATUS_OPTIONS.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {t(`vehicleStatus.${option}`)}
             </option>
           ))}
         </select>
@@ -61,13 +73,14 @@ export function VehiclesListPage() {
 
       {isError && !isLoading && (
         <p role="alert" className="text-sm text-[var(--color-danger)]">
-          Couldn't load vehicles. Please try again.
+          {t('vehicles.couldntLoad')}
         </p>
       )}
 
       {!isLoading && !isError && data && data.items.length === 0 && (
-        <div className="rounded-lg border border-dashed border-[var(--color-border)] p-8 text-center">
-          <p className="text-sm text-[var(--color-text-muted)]">No vehicles found.</p>
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-[var(--color-border)] p-10 text-center">
+          <Truck aria-hidden className="size-8 text-[var(--color-text-muted)]" />
+          <p className="text-sm text-[var(--color-text-muted)]">{t('vehicles.noVehiclesFound')}</p>
         </div>
       )}
 
@@ -75,31 +88,28 @@ export function VehiclesListPage() {
         <>
           {/* Desktop table */}
           <div className="hidden overflow-x-auto rounded-lg border border-[var(--color-border)] md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg-subtle)]">
-                <tr>
-                  <th className="px-4 py-2 font-medium">Plate #</th>
-                  <th className="px-4 py-2 font-medium">Type</th>
-                  <th className="px-4 py-2 font-medium">Capacity (kg)</th>
-                  <th className="px-4 py-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('vehicles.plateNumber')}</TableHead>
+                  <TableHead>{t('vehicles.type')}</TableHead>
+                  <TableHead>{t('vehicles.capacity')}</TableHead>
+                  <TableHead>{t('common.status')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.items.map((vehicle) => (
-                  <tr
-                    key={vehicle.id}
-                    className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-bg-subtle)]"
-                  >
-                    <td className="px-4 py-3 font-medium">{vehicle.plateNumber}</td>
-                    <td className="px-4 py-3">{vehicle.type}</td>
-                    <td className="px-4 py-3">{vehicle.capacityKg}</td>
-                    <td className="px-4 py-3">
+                  <TableRow key={vehicle.id}>
+                    <TableCell className="font-mono font-medium">{vehicle.plateNumber}</TableCell>
+                    <TableCell>{t(`vehicleType.${vehicle.type}`)}</TableCell>
+                    <TableCell>{vehicle.capacityKg}</TableCell>
+                    <TableCell>
                       <VehicleStatusBadge status={vehicle.status} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {/* Mobile cards */}
@@ -110,12 +120,12 @@ export function VehiclesListPage() {
                 className="flex flex-col gap-2 rounded-lg border border-[var(--color-border)] p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{vehicle.plateNumber}</span>
+                  <span className="font-mono font-medium">{vehicle.plateNumber}</span>
                   <VehicleStatusBadge status={vehicle.status} />
                 </div>
-                <p className="text-sm">{vehicle.type}</p>
+                <p className="text-sm">{t(`vehicleType.${vehicle.type}`)}</p>
                 <p className="text-xs text-[var(--color-text-muted)]">
-                  {vehicle.capacityKg} kg capacity
+                  {t('common.capacityKg', { value: vehicle.capacityKg })}
                 </p>
               </div>
             ))}

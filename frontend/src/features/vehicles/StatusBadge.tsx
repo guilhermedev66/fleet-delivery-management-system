@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cx } from '../../lib/utils'
 import type { VehicleStatus } from '../../lib/api/vehicles'
 
@@ -18,14 +19,16 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 }
 
 export function VehicleStatusBadge({ status }: { status: VehicleStatus }) {
+  const { t } = useTranslation()
   return (
     <span
       className={cx(
-        'inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
+        'inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
         VARIANT_CLASSES[STATUS_VARIANT[status]],
       )}
     >
-      {status}
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
+      {t(`vehicleStatus.${status}`)}
     </span>
   )
 }

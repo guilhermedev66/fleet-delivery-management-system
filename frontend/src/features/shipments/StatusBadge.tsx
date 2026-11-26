@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cx } from '../../lib/utils'
 import type { ShipmentStatus } from '../../lib/api/shipments'
 
@@ -19,20 +20,6 @@ const STATUS_VARIANT: Record<ShipmentStatus, BadgeVariant> = {
   Cancelled: 'danger',
 }
 
-const STATUS_LABEL: Record<ShipmentStatus, string> = {
-  Draft: 'Draft',
-  ReadyForDispatch: 'Ready for Dispatch',
-  Assigned: 'Assigned',
-  PickedUp: 'Picked Up',
-  InTransit: 'In Transit',
-  OutForDelivery: 'Out for Delivery',
-  Delivered: 'Delivered',
-  DeliveryFailed: 'Delivery Failed',
-  Rescheduled: 'Rescheduled',
-  Returned: 'Returned',
-  Cancelled: 'Cancelled',
-}
-
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   success: 'bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]',
   danger: 'bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]',
@@ -41,14 +28,16 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 }
 
 export function ShipmentStatusBadge({ status }: { status: ShipmentStatus }) {
+  const { t } = useTranslation()
   return (
     <span
       className={cx(
-        'inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
+        'inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
         VARIANT_CLASSES[STATUS_VARIANT[status]],
       )}
     >
-      {STATUS_LABEL[status]}
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
+      {t(`shipmentStatus.${status}`)}
     </span>
   )
 }

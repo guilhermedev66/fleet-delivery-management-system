@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuthStore } from '../features/auth/authStore'
 import { useInitAuth } from '../features/auth/hooks'
@@ -9,13 +10,14 @@ import { useInitAuth } from '../features/auth/hooks'
  * renders the nested authenticated routes.
  */
 export function ProtectedRoute() {
+  const { t } = useTranslation()
   useInitAuth()
   const status = useAuthStore((state) => state.status)
 
   if (status === 'idle') {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-sm text-[var(--color-text-muted)]">Loading…</p>
+        <p className="text-sm text-[var(--color-text-muted)]">{t('common.loading')}</p>
       </div>
     )
   }

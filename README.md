@@ -21,6 +21,32 @@ state machine, protects against concurrent dispatch conflicts, and
 publishes shipment events asynchronously through RabbitMQ with a
 transactional Outbox, consumed today by a real-time dispatch board.
 
+## Screenshots
+
+Frontend redesign: Linear-style UI, an original hand-drawn SVG brand mark,
+animated status icons, a real-time dispatch board, and pt/en/es
+localization.
+
+| | Light | Dark |
+|---|---|---|
+| **Login** | ![Login light](frontend/docs/design/screens/login-light.png) | ![Login dark](frontend/docs/design/screens/login-dark.png) |
+| **Dashboard** | ![Dashboard light](frontend/docs/design/screens/dashboard-light.png) | ![Dashboard dark](frontend/docs/design/screens/dashboard-dark.png) |
+| **Shipments** | ![Shipments light](frontend/docs/design/screens/shipments-light.png) | ![Shipments dark](frontend/docs/design/screens/shipments-dark.png) |
+| **Dispatch Board** | ![Dispatch Board light](frontend/docs/design/screens/dispatch-light.png) | ![Dispatch Board dark](frontend/docs/design/screens/dispatch-dark.png) |
+
+Frontend highlights in this round:
+
+- Redesigned UI in the Linear visual style (dark/light themes, existing
+  design tokens)
+- Original brand mark — a geometric carrier pigeon, hand-built as SVG
+  (favicon, sidebar, and an animated construction-line version on the
+  login screen)
+- Animated status icons on the dashboard's KPI cards (transform/opacity
+  only, respects `prefers-reduced-motion`)
+- Real-time Dispatch Board (SignalR) showing shipment events as they happen
+- Three languages — pt-BR, en, es — with a header language switcher,
+  localStorage persistence, and locale-aware date/number formatting
+
 ## Architecture
 
 Modular monolith, event-driven internally. One PostgreSQL database
