@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <rect width="24" height="24" rx="5" fill="#08090a" />
-  <path
-    d="M23 13 L18 9 L13 7 L5 8 L0 4 L5 11 L0.5 15 L9 14 L12 19 L17 16 L21 15 Z"
-    fill="#e4f222"
-  />
-  <path d="M15 7.5 L16 1 L9 4 L11.5 6.5 Z" fill="#e4f222" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Fleet &amp; Delivery">
+  <rect width="32" height="32" rx="7" fill="#08090a"/>
+  <g transform="translate(3.2 4.2) scale(1)" fill="#e4f222">
+    <path d="M23 13 L18 9 L13 7 L5 8 L0 4 L5 11 L0.5 15 L9 14 L12 19 L17 16 L21 15 Z"/>
+    <path d="M15 7.5 L16 1 L9 4 L11.5 6.5 Z"/>
+  </g>
 </svg>
