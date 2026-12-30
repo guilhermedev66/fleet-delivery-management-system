@@ -455,3 +455,21 @@ known-unreliable and shouldn't be extended forward.
 
 The complete product/architecture brief for this project lives in the
 original master prompt (project instructions), not duplicated here.
+
+## Login bounced back to /login in production (2026-12-30)
+
+- **Root cause**: `useInitAuth` ran `POST /refresh` on every `ProtectedRoute`
+  mount, including right after a successful login. The refresh cookie is
+  `SameSite=Lax` and SPA (`vercel.app`) vs API (`onrender.com`) are
+  cross-site, so the cookie is never sent -> 401 -> `apiClient` cleared the
+  fresh session -> redirect to `/login`. The login API itself, CORS and the
+  bundle's API URL were all fine; don't re-investigate those first.
+- **Fix**: bootstrap only when `status === 'idle'`; and production calls the
+  API same-origin (`frontend/vercel.json` rewrites `/api` and `/hubs` to Render,
+  `frontend/.env.production` sets empty `VITE_API_URL`) so the cookie is
+  first-party and survives reloads and third-party-cookie blocking. If the
+  Render URL ever changes, update `vercel.json`.
+- Vercel has no env vars set and is not git-driven here: deploy is
+  `vercel deploy --prod` from `frontend/` (reads gitignored `.env*`, hence the
+  `!.env.production` exception in `frontend/.gitignore`).
+- The "Vercel favicon" was actually the Vite default; replaced by the pigeon mark.
