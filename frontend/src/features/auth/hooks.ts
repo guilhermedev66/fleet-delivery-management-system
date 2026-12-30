@@ -17,6 +17,11 @@ export function useInitAuth(): AuthStatus {
   const clear = useAuthStore((state) => state.clear)
 
   useEffect(() => {
+    // Only bootstrap a cold load. If a login already established the session
+    // (status 'authenticated') a refresh here is redundant and, whenever the
+    // refresh cookie is not attached, would wipe the fresh session on a 401.
+    if (useAuthStore.getState().status !== 'idle') return
+
     let cancelled = false
 
     async function bootstrap() {
