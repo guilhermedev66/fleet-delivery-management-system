@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://fleet-delivery-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/hubs/:path*",
+      "destination": "https://fleet-delivery-api.onrender.com/hubs/:path*"
+    },
+    { "source": "/((?!api/|hubs/|assets/|favicon).*)", "destination": "/index.html" }
+  ]
+}
